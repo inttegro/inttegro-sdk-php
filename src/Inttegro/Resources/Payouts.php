@@ -52,6 +52,18 @@ class Payouts
         return $this->http->postResource('/payouts/set_destinations', \Inttegro\Payout\SettingsMutation::class, 'settings', ['destinations' => $destinations->toArray()]);
     }
 
+    /** Set the inclusive GHS payout range in minor currency units. */
+    public function setLimits(\Inttegro\Payout\SetLimitsRequest $payload): \Inttegro\Payout\SettingsMutation
+    {
+        return $this->http->postResource('/payouts/set_limits', \Inttegro\Payout\SettingsMutation::class, 'settings', $payload->toArray());
+    }
+
+    /** Select the balance-transaction aging rule used for payouts. */
+    public function setBTAgingSpec(\Inttegro\Payout\SetBTAgingSpecRequest $payload): \Inttegro\Payout\SettingsMutation
+    {
+        return $this->http->postResource('/payouts/set_bt_aging_spec', \Inttegro\Payout\SettingsMutation::class, 'settings', $payload->toArray());
+    }
+
     /**
      * Retrieve current payout configuration including schedule and destination accounts.
      *
