@@ -703,6 +703,20 @@ final class ClientTest extends TestCase
                 '/purchase_intents/page' => [
                     'page' => ['number' => 1, 'size' => 0, 'purchase_intents' => []],
                 ],
+                '/payouts/set_destinations', '/payouts/set_limits', '/payouts/set_bt_aging_spec',
+                '/payouts/settings', '/payouts/disable', '/payouts/enable',
+                '/payouts/enable_fx', '/payouts/disable_fx' => [
+                    'settings' => [
+                        'limits' => [
+                            'amount' => [
+                                'ghs' => [
+                                    'min' => ['value' => 25000],
+                                    'max' => ['value' => 500000],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
                 '/products/add_price', '/prices/archive' => ['price' => [
                     'id' => 'pr_1',
                     'active' => true,
@@ -772,6 +786,16 @@ final class ClientTest extends TestCase
         $client->paymentMethods->settings();
 
         $client->payouts->setDestinations(new \Inttegro\Payout\Destinations(['ghs' => 'dest']));
+        $client->payouts->setLimits(new \Inttegro\Payout\SetLimitsRequest(
+            new \Inttegro\Payout\LimitsInput(
+                new \Inttegro\Payout\AmountLimitsInput(
+                    new \Inttegro\Payout\AmountRangeInput(25000, 500000),
+                ),
+            ),
+        ));
+        $client->payouts->setBTAgingSpec(new \Inttegro\Payout\SetBTAgingSpecRequest(
+            new \Inttegro\Payout\BTAgingSpecSelection(\Inttegro\Payout\BTAgingSpecId::Hourly48),
+        ));
         $client->payouts->settings();
         $client->payouts->disableAutomatic();
         $client->payouts->enableAutomatic();
@@ -935,6 +959,8 @@ final class ClientTest extends TestCase
             '/payment_methods/delete',
             '/payment_methods/settings',
             '/payouts/set_destinations',
+            '/payouts/set_limits',
+            '/payouts/set_bt_aging_spec',
             '/payouts/settings',
             '/payouts/disable',
             '/payouts/enable',

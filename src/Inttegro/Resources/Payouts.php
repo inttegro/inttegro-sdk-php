@@ -53,6 +53,35 @@ class Payouts
     }
 
     /**
+     * Update the inclusive payout amount range for GHS.
+     *
+     * Amounts are integral minor units, so `25000` represents GHS 250.00. The minimum
+     * must not exceed the maximum, and both values must be permitted by the application's
+     * operating policy.
+     *
+     * @param \Inttegro\Payout\SetLimitsRequest $payload Typed currency-specific limits to apply.
+     * @return \Inttegro\Payout\SettingsMutation Effective payout settings after the update.
+     */
+    public function setLimits(\Inttegro\Payout\SetLimitsRequest $payload): \Inttegro\Payout\SettingsMutation
+    {
+        return $this->http->postResource('/payouts/set_limits', \Inttegro\Payout\SettingsMutation::class, 'settings', $payload->toArray());
+    }
+
+    /**
+     * Select when balance transactions become eligible for future payouts.
+     *
+     * The selected canonical rule must be permitted by the application's operating policy.
+     * Changing it does not rewrite payouts that have already been created.
+     *
+     * @param \Inttegro\Payout\SetBTAgingSpecRequest $payload Canonical aging rule to apply.
+     * @return \Inttegro\Payout\SettingsMutation Effective payout settings after the update.
+     */
+    public function setBTAgingSpec(\Inttegro\Payout\SetBTAgingSpecRequest $payload): \Inttegro\Payout\SettingsMutation
+    {
+        return $this->http->postResource('/payouts/set_bt_aging_spec', \Inttegro\Payout\SettingsMutation::class, 'settings', $payload->toArray());
+    }
+
+    /**
      * Retrieve current payout configuration including schedule and destination accounts.
      *
      * Returns the payout schedule (automatic or manual) and the financial accounts configured

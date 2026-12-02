@@ -8,14 +8,14 @@ final class SettingsLimits extends \Inttegro\DomainValue
     /**
      * Platform limits for payout amounts.
      *
-     * Required response field. PHP type: `\Inttegro\Payout\AmountLimits`; wire field: `amount` (`object`).
+     * Required response field. PHP type: `\Inttegro\Payout\AmountLimitsByCurrency`; wire field: `amount` (`object`).
      */
-    public readonly \Inttegro\Payout\AmountLimits $amount;
+    public readonly \Inttegro\Payout\AmountLimitsByCurrency $amount;
 
     /** @param array<string, mixed> $data */
     public function __construct(array $data)
     {
-        $this->amount = \Inttegro\ValueHydrator::object($data['amount'] ?? null, [\Inttegro\Payout\AmountLimits::class], false);
+        $this->amount = \Inttegro\ValueHydrator::object($data['amount'] ?? null, [\Inttegro\Payout\AmountLimitsByCurrency::class], false);
     }
 
     /** @param array<string, mixed> $data */
