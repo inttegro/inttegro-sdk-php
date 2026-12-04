@@ -22,6 +22,9 @@ use Inttegro\Resources\Payouts;
 use Inttegro\Resources\Products;
 use Inttegro\Resources\PurchaseIntents;
 use Inttegro\Resources\Prices;
+use Inttegro\Resources\Coupons;
+use Inttegro\Resources\Discounts;
+use Inttegro\Resources\Promotions;
 use Inttegro\Resources\Refunds;
 use Inttegro\Resources\Schedules;
 use Inttegro\Resources\Spec;
@@ -66,6 +69,12 @@ class Client
     public PurchaseIntents $purchaseIntents;
     /** Catalog-price creation, lookup, update, activation, and pagination operations. */
     public Prices $prices;
+    /** Reusable coupon-code operations. */
+    public Coupons $coupons;
+    /** Discount eligibility, scope, and benefit operations. */
+    public Discounts $discounts;
+    /** Promotion scheduling and lifecycle operations. */
+    public Promotions $promotions;
     /** Refund creation, lookup, cancellation, and pagination operations. */
     public Refunds $refunds;
     /** Notification send, lookup, scheduling, broadcast, and pagination operations. */
@@ -146,6 +155,9 @@ class Client
         $this->products = new Products($this->http);
         $this->purchaseIntents = new PurchaseIntents($this->http);
         $this->prices = new Prices($this->http);
+        $this->coupons = new Coupons($this->http);
+        $this->discounts = new Discounts($this->http);
+        $this->promotions = new Promotions($this->http);
         $this->refunds = new Refunds($this->http);
         $this->chimes = new Chimes($this->http);
         $this->schedules = new Schedules($this->http);
