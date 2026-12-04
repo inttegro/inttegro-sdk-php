@@ -6,5 +6,5 @@ namespace Inttegro;
 class Version
 {
     /** Semantic version of this SDK build. */
-    public const VERSION = '15.1.0';
+    public const VERSION = '15.2.0';
 }
