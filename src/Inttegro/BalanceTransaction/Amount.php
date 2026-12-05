@@ -14,6 +14,9 @@ namespace Inttegro\BalanceTransaction;
  */
 final class Amount extends \Inttegro\DomainValue
 {
+    /** Payment-only available partition in minor units. Optional response field; wire field: `available`. */
+    public readonly ?int $available;
+
     /**
      * Currency code as stored on the transaction.
      *
@@ -22,6 +25,12 @@ final class Amount extends \Inttegro\DomainValue
      * @var string
      */
     public readonly string $currency;
+
+    /** Payment-only pending partition in minor units. Optional response field; wire field: `pending`. */
+    public readonly ?int $pending;
+
+    /** Payment-only spent partition in minor units. Zero remains present. Optional response field; wire field: `spent`. */
+    public readonly ?int $spent;
 
     /**
      * Unsigned amount in the currency's smallest unit.
@@ -41,7 +50,10 @@ final class Amount extends \Inttegro\DomainValue
      */
     public function __construct(array $data)
     {
+        $this->available = \Inttegro\ValueHydrator::int($data['available'] ?? null, true);
         $this->currency = \Inttegro\ValueHydrator::string($data['currency'] ?? null, false);
+        $this->pending = \Inttegro\ValueHydrator::int($data['pending'] ?? null, true);
+        $this->spent = \Inttegro\ValueHydrator::int($data['spent'] ?? null, true);
         $this->value = \Inttegro\ValueHydrator::int($data['value'] ?? null, false);
     }
 

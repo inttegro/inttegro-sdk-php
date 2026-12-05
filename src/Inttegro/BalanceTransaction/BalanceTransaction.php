@@ -122,16 +122,6 @@ final class BalanceTransaction extends \Inttegro\DomainValue
     public readonly ?string $payoutId;
 
     /**
-     * Payout Configuration value for this balance transaction.
-     *
-     * Optional response field. PHP type: `\Inttegro\Payment\PayoutConfiguration|null`; wire field:
-     * `payout_configuration` (`object`).
-     *
-     * @var \Inttegro\Payment\PayoutConfiguration|null
-     */
-    public readonly ?\Inttegro\Payment\PayoutConfiguration $payoutConfiguration;
-
-    /**
      * Present when `type` is `refund`; omitted when `type` is `payment`.
      *
      * Optional response field. PHP type: `string|null`; wire field: `refund_id` (`string`).
@@ -170,7 +160,6 @@ final class BalanceTransaction extends \Inttegro\DomainValue
         $this->paidAt = \Inttegro\ValueHydrator::dateTime($data['paid_at'] ?? null, true);
         $this->paymentId = \Inttegro\ValueHydrator::string($data['payment_id'] ?? null, true);
         $this->payoutId = \Inttegro\ValueHydrator::string($data['payout_id'] ?? null, true);
-        $this->payoutConfiguration = \Inttegro\ValueHydrator::object($data['payout_configuration'] ?? null, [\Inttegro\Payment\PayoutConfiguration::class], true);
         $this->refundId = \Inttegro\ValueHydrator::string($data['refund_id'] ?? null, true);
         $this->type = \Inttegro\ValueHydrator::string($data['type'] ?? null, false);
     }

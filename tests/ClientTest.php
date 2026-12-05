@@ -451,8 +451,10 @@ final class ClientTest extends TestCase
 
     public function test_balance_transactions_use_camel_case_properties_and_snake_case_wire_keys(): void
     {
-        $adapter = function ($method, $url, $headers, $payload) {
-            unset($method, $headers, $payload);
+        $requests = [];
+        $adapter = function ($method, $url, $headers, $payload) use (&$requests) {
+            unset($method, $headers);
+            $requests[] = $payload;
             $isLookup = str_ends_with(parse_url($url, PHP_URL_PATH) ?: '', '/lookup');
             $body = $isLookup
                 ? [
@@ -461,7 +463,13 @@ final class ClientTest extends TestCase
                         'type' => 'payment',
                         'payment_id' => 'py_123',
                         'order_id' => 'or_123',
-                        'amount' => ['currency' => 'GHS', 'value' => 2500],
+                        'amount' => [
+                            'available' => 1500,
+                            'currency' => 'GHS',
+                            'pending' => 1000,
+                            'spent' => 0,
+                            'value' => 2500,
+                        ],
                         'created_at' => '2026-08-31T12:00:00Z',
                     ],
                 ]
@@ -495,11 +503,24 @@ final class ClientTest extends TestCase
         $this->assertArrayHasKey('payment_id', $payment->toArray());
         $this->assertArrayNotHasKey('paymentId', $payment->toArray());
         $this->assertSame(2500, $payment->amount->value);
+        $this->assertSame(1500, $payment->amount->available);
+        $this->assertSame(0, $payment->amount->spent);
+        $this->assertFalse(property_exists($payment, 'payoutConfiguration'));
 
-        $refund = $client->balanceTransactions->page(['page_number' => 1])->transactions[0];
+        $client->balanceTransactions->page([]);
+        $this->assertSame(['page_number' => 1, 'page_size' => 20], json_decode($requests[1], true));
+
+        $refund = $client->balanceTransactions->page(['page_number' => 0])->transactions[0];
         $this->assertSame('refund', $refund->type);
         $this->assertSame('rf_123', $refund->refundId);
         $this->assertNull($refund->paymentId);
+        $this->assertSame(['page_number' => 0, 'page_size' => 20], json_decode($requests[2], true));
+
+        $client->balanceTransactions->page(['page_size' => 256]);
+        $this->assertSame(['page_size' => 256, 'page_number' => 1], json_decode($requests[3], true));
+
+        $client->balanceTransactions->page(['page_number' => 7, 'page_size' => 64]);
+        $this->assertSame(['page_number' => 7, 'page_size' => 64], json_decode($requests[4], true));
     }
 
     public function test_orders_return_domain_models_instead_of_transport_envelopes(): void
