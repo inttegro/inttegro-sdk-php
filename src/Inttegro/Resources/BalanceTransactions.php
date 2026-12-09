@@ -5,10 +5,10 @@ namespace Inttegro\Resources;
 use Inttegro\HttpClient;
 
 /**
- * Balance transactions resource for payment- and refund-sourced merchant balance entries.
+ * Balance transactions resource for payment-, refund-, and payout-sourced merchant balance entries.
  *
- * Every transaction has type `payment` or `refund`. The type describes its semantic
- * source, not accounting direction, and exactly one matching payment_id or refund_id.
+ * The type describes the semantic source, not accounting direction, and exactly one
+ * matching payment_id, refund_id, or payout_id is present.
  *
  * @see https://studio.inttegro.com/balance-transactions for detailed guide
  */
@@ -48,8 +48,8 @@ class BalanceTransactions
      * payout_id, available_at, claimed_at, and paid_at are included when applicable.
      *
      * @param array<string, mixed> $payload Pagination parameters (optional)
-     *   - page_number: int - 0-based page index (0-10, default: 0)
-     *   - page_size: int - Results per page (1-256, default varies)
+     *   - page_number: int - Page index (default: 1); explicit 0 requests an empty page
+     *   - page_size: int - Results per page (1-256, default: 20)
      *
      * @return \Inttegro\BalanceTransaction\Page Paginated transaction list with page details
      *
@@ -74,6 +74,14 @@ class BalanceTransactions
      */
     public function page(array $payload = []): \Inttegro\BalanceTransaction\Page
     {
+        // The API requires both pagination keys. array_key_exists preserves an
+        // explicit page_number of zero, which requests an empty page.
+        if (!array_key_exists('page_number', $payload) || $payload['page_number'] === null) {
+            $payload['page_number'] = 1;
+        }
+        if (!array_key_exists('page_size', $payload) || $payload['page_size'] === null) {
+            $payload['page_size'] = 20;
+        }
         return $this->http->postResource('/balance_transactions/page', \Inttegro\BalanceTransaction\Page::class, 'page', $payload);
     }
 }

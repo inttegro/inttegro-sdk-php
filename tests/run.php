@@ -194,7 +194,13 @@ $client->payouts->lookup('po_1');
 $client->payouts->cancel('po_1');
 
 $client->balanceTransactions->lookup('bt_1');
-$client->balanceTransactions->page([]);
+$client->balanceTransactions->page(['page_number' => 0]);
+$balancePageRequest = $requests[array_key_last($requests)];
+assertEquals(
+    ['page_number' => 0, 'page_size' => 20],
+    json_decode($balancePageRequest['payload'], true),
+    'Balance transaction pagination defaults must be sent on the wire'
+);
 
 $client->financialAccounts->create(['name' => 'Account']);
 $client->financialAccounts->lookup('fa_1');

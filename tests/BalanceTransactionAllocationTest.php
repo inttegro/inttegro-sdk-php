@@ -11,7 +11,13 @@ final class BalanceTransactionAllocationTest extends TestCase
 			'type' => 'payment',
 			'payment_id' => 'py_1',
 			'order_id' => 'or_1',
-			'amount' => ['currency' => 'ghs', 'value' => 2500],
+			'amount' => [
+				'available' => 1500,
+				'currency' => 'ghs',
+				'pending' => 1000,
+				'spent' => 0,
+				'value' => 2500,
+			],
 			'available_amount' => ['currency' => 'ghs', 'value' => 1500],
 			'pending_amount' => ['currency' => 'ghs', 'value' => 1000],
 			'spent_amount' => ['currency' => 'ghs', 'value' => 0],
@@ -30,6 +36,9 @@ final class BalanceTransactionAllocationTest extends TestCase
 		]);
 
 		$this->assertSame(1500, $transaction->availableAmount->value);
+		$this->assertSame(1500, $transaction->amount->available);
+		$this->assertSame(0, $transaction->amount->spent);
+		$this->assertFalse(property_exists($transaction, 'payoutConfiguration'));
 		$allocation = $transaction->allocations[0];
 		$this->assertInstanceOf(\Inttegro\BalanceTransaction\PayoutAllocation::class, $allocation);
 		$this->assertSame('po_1', $allocation->payout->id);
